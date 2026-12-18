@@ -40,6 +40,9 @@ canvas#cv{width:100%;height:auto;display:block}
 .hist{margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
 .hist b{display:block;margin-bottom:6px}
 .hist div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}
+.hist .lg{gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.hist .ld{white-space:nowrap;font-weight:700;color:var(--ink)}
+.hist .ln{text-align:right}
 .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
 [hidden]{display:none!important}
 .box{background:#fff;color:#2b2118;border-radius:26px;padding:28px 20px;width:100%;max-width:420px}
@@ -91,6 +94,7 @@ canvas#cv{width:100%;height:auto;display:block}
       <p><button class="ghost" id="restart">처음부터</button></p>
     </section>
     <div class="hist" id="hist" hidden></div>
+    <div class="hist" id="log" hidden></div>
   </div>
 </main>
 
@@ -140,7 +144,14 @@ function save(h){ mem = h; try { localStorage.setItem(KEY, JSON.stringify(h)); }
 function weekStart(){ return dnum(today()) - now().getDay(); } // 이번 주 일요일
 function inWeek(x){ var n = dnum(x.d); return n >= weekStart() && n <= dnum(today()); }
 function recent(){ return load().filter(inWeek); }
-function markUsed(n){ var h = recent(); h.push({n: n, d: today()}); save(h); }
+var LOGKEY = "todayMenuWheelLog", memLog = [];
+function loadLog(){ try { var s = localStorage.getItem(LOGKEY); return s ? JSON.parse(s) : null; } catch(e){ return memLog; } }
+function saveLog(l){ memLog = l; try { localStorage.setItem(LOGKEY, JSON.stringify(l.slice(-400))); } catch(e){} }
+function markUsed(n){
+  var h = recent(), t = now(), l = loadLog() || [];
+  h.push({n: n, d: today()}); save(h);
+  l.push({n: n, d: today(), t: pad(t.getHours()) + ":" + pad(t.getMinutes())}); saveLog(l); renderLog();
+}
 function showClock(){
   var d = now(), h = d.getHours(), h12 = h % 12 === 0 ? 12 : h % 12;
   $("date").textContent = "📅 " + d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")";
@@ -348,7 +359,28 @@ function renderHist(){
     '<p style="margin:10px 0 0"><button class="ghost" id="clr">기록 지우기</button></p>';
   $("clr").onclick = function(){ save([]); if (area) build(); else renderHist(); };
 }
-renderHist();
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function renderLog(){
+  var l = loadLog(), el = $("log"), days = [], map = {}, i, x, p, dt, h;
+  if (!l) { l = load().map(function(e){ return {n: e.n, d: e.d, t: ""}; }); if (l.length) saveLog(l); }
+  if (!l.length) { el.hidden = true; return; }
+  for (i = l.length - 1; i >= 0; i--) { x = l[i]; if (!map[x.d]) { map[x.d] = []; days.push(x.d); } map[x.d].push(x); }
+  days.sort().reverse();
+  h = "<b>📜 날짜별 당첨 내역</b>";
+  for (i = 0; i < days.length; i++) {
+    p = days[i].split("-"); dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    h += '<div class="lg"><span class="ld">' + (+p[1]) + "/" + (+p[2]) + " (" + DOW[dt.getDay()] + ')</span><span class="ln">' +
+      map[days[i]].map(function(e){ return esc(e.n) + (e.t ? " " + e.t : ""); }).join(", ") + "</span></div>";
+  }
+  h += '<p style="margin:10px 0 0"><button class="ghost" id="clrlog">내역 지우기</button></p>';
+  el.hidden = false; el.innerHTML = h;
+  var armed = false;
+  $("clrlog").onclick = function(){
+    if (!armed) { armed = true; this.textContent = "한 번 더 누르면 모두 삭제"; return; }
+    saveLog([]); renderLog();
+  };
+}
+renderHist(); renderLog();
 </script>
 </body>
 </html>
