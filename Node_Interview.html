@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노드데이타 영남지사 스마트팩토리 구축기업 사전 인터뷰</title>
+<style>
+:root{
+  --navy:#17324d;
+  --blue:#2563eb;
+  --blue-hover:#1d4ed8;
+  --yellow:#facc15;
+  --yellow-hover:#eab308;
+  --ink:#243244;
+  --muted:#64748b;
+  --line:#dce4ec;
+  --bg:#f3f6fa;
+  --soft:#eef4fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",Arial,sans-serif;color:var(--ink);line-height:1.65}
+.wrap{max-width:920px;margin:36px auto;padding:0 20px 56px}
+.hero{background:linear-gradient(135deg,#17324d,#28577d);color:#fff;padding:34px 38px;border-radius:16px;box-shadow:0 10px 28px #17324d20}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand-mark{width:34px;height:34px;border:2px solid #fff;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:21px;line-height:1}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:-.04em}
+.brand-name span{font-weight:400;opacity:.88}
+.eyebrow{font-size:14px;letter-spacing:.14em;opacity:.8;font-weight:700}
+h1{font-size:32px;margin:8px 0 6px;letter-spacing:-.04em}
+.hero p{margin:0;color:#dce8f2;font-size:14px}
+.progress{height:6px;background:#ffffff35;border-radius:99px;margin-top:22px;overflow:hidden}
+.progress span{display:block;width:0;height:100%;background:#fff;transition:width .25s ease}
+.section{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:20px;padding:26px 30px;box-shadow:0 3px 12px #17324d08}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid #edf1f5}
+.num{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--blue);font-weight:800}
+h2{font-size:21px;margin:0;color:var(--navy);letter-spacing:-.03em}
+.field{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid #f0f3f6}
+.field:last-child{border:0;margin:0;padding:0}
+.question{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:18px;margin-bottom:7px}
+.qno{color:var(--blue);white-space:nowrap}
+.required{font-size:13px;color:#d14b4b;font-weight:700;margin-top:3px}
+.hint{font-size:14px;color:var(--muted);margin:0 0 12px}
+input[type=text],textarea{width:100%;border:1px solid #cfd9e3;border-radius:8px;padding:12px 13px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s, box-shadow .15s}
+input[type=text]:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb15}
+textarea{min-height:110px;resize:vertical}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid #e0e7ee;border-radius:8px;font-size:15px;cursor:pointer;transition:.15s}
+.choice:hover{border-color:#9bb8dc;background:#f8fbff}
+.choice input{margin:4px 0 0;accent-color:var(--blue);flex:0 0 auto}
+.choice:has(input:checked){border-color:#8bb1e8;background:#f1f6ff}
+.inline-other{margin-top:10px;max-width:420px}
+.counter{font-size:14px;color:var(--muted);margin-top:7px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:22px}
+button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s, filter .15s}
+.btn-submit{background:var(--blue);color:#fff}
+.btn-submit:hover{background:var(--blue-hover)}
+.btn-download{background:var(--yellow);color:#1e293b}
+.btn-download:hover{background:var(--yellow-hover)}
+.secondary{background:#e7edf4;color:#29445d}
+.secondary:hover{filter:brightness(.95)}
+.notice{font-size:14px;color:var(--muted);margin-top:12px;text-align:right}
+.contact-footer{margin-top:28px;padding:17px 20px;border-top:2px solid #17324d;background:#eaf0f6;color:#29445d;text-align:center;font-size:15px;font-weight:700;border-radius:8px}
+@media(max-width:650px){
+  .wrap{margin:16px auto;padding:0 12px 32px}
+  .hero{padding:26px 22px}
+  h1{font-size:26px}
+  .section{padding:22px 18px}
+  .choices{grid-template-columns:1fr}
+  .actions button{flex:1}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;margin:0;padding:0}
+  .hero{border-radius:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .section{box-shadow:none;break-inside:avoid;margin-top:12px}
+  .actions,.notice,.progress{display:none}
+  .contact-footer{background:#fff;border-radius:0}
+  input[type=text],textarea{border:0;border-bottom:1px solid #bbb;border-radius:0;padding:7px 0}
+  .choice{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="brand-row"><div class="brand-mark">N</div><div class="brand-name">Node<span>DATA</span></div></div>
+ <div class="eyebrow">SMART FACTORY · PRE-INTERVIEW</div>
+ <h1>노드데이타 영남지사 스마트팩토리 구축기업 사전 인터뷰</h1>
+ <p>기업의 현재 운영 현황과 개선 수요를 파악하기 위한 사전 인터뷰입니다.</p>
+ <div class="progress"><span id="progressBar"></span></div>
+</header>
+
+<form id="interviewForm">
+<section class="section">
+ <div class="section-head"><span class="num">01</span><h2>기업 기본 정보</h2></div>
+ <div class="field"><div class="question"><span class="qno">Q1.</span> 기업명 및 주력 생산 제품을 입력해 주세요. <span class="required">필수</span></div><p class="hint">예: OOO정밀 / 2차전지 자동화 설비</p><input name="Q1. 기업명 및 주력 생산 제품" type="text" required placeholder="기업명 / 주력 생산 제품"></div>
+ <div class="field"><div class="question"><span class="qno">Q2.</span> 담당자 성함 / 직책 / 연락처를 입력해 주세요. <span class="required">필수</span></div><p class="hint">예: 홍길동 팀장 / 010-0000-0000</p><input name="Q2. 담당자 성함 / 직책 / 연락처" type="text" required placeholder="성함 / 직책 / 연락처"></div>
+ <div class="field"><div class="question"><span class="qno">Q3.</span> 임직원 및 부서별 인원 구성을 대략적으로 입력해 주세요. <span class="required">필수</span></div><p class="hint">예: 전체 40명 / 설계·기술 5명 / 생산·품질 25명</p><input name="Q3. 임직원 및 부서별 인원 구성" type="text" required placeholder="전체 인원 및 부서별 인원"></div>
+ <div class="field"><div class="question"><span class="qno">Q4.</span> 주요 생산 방식은 어디에 해당하나요? <span class="required">필수 · 단일 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="radio" name="Q4. 주요 생산 방식" value="수주 맞춤형(ETO/MTO)" required>수주 맞춤형(ETO/MTO)</label>
+   <label class="choice"><input type="radio" name="Q4. 주요 생산 방식" value="계획·반복 생산(MTS)">계획·반복 생산(MTS)</label>
+   <label class="choice"><input type="radio" name="Q4. 주요 생산 방식" value="혼합형 (수주+계획)">혼합형 (수주+계획)</label>
+  </div>
+ </div>
+ <div class="field"><div class="question"><span class="qno">Q5.</span> 최근 3년 내 정부지원사업(스마트공장, 혁신바우처 등) 수혜 이력이 있으신가요? <span class="required">필수 · 단일 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="radio" name="Q5. 최근 3년 내 정부지원사업 수혜 이력" value="없음" required>없음</label>
+   <label class="choice"><input type="radio" name="Q5. 최근 3년 내 정부지원사업 수혜 이력" value="있음 (기초 단계)">있음 (기초 단계)</label>
+   <label class="choice"><input type="radio" name="Q5. 최근 3년 내 정부지원사업 수혜 이력" value="있음 (고도화 단계 / 기타 지원사업)">있음 (고도화 단계 / 기타 지원사업)</label>
+   <label class="choice"><input type="radio" name="Q5. 최근 3년 내 정부지원사업 수혜 이력" value="잘 모름">잘 모름</label>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-head"><span class="num">02</span><h2>현재 시스템 및 데이터 관리 현황</h2></div>
+ <div class="field" data-check-required="Q6. 사용 중인 설계 SW"><div class="question"><span class="qno">Q6.</span> 현재 사용 중인 설계 SW를 모두 선택해 주세요. <span class="required">필수 · 복수 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="checkbox" name="Q6. 사용 중인 설계 SW" value="SOLIDWORKS">SOLIDWORKS</label>
+   <label class="choice"><input type="checkbox" name="Q6. 사용 중인 설계 SW" value="AutoCAD">AutoCAD</label>
+   <label class="choice"><input type="checkbox" name="Q6. 사용 중인 설계 SW" value="기타 3D/2D CAD">기타 3D/2D CAD</label>
+   <label class="choice"><input type="checkbox" name="Q6. 사용 중인 설계 SW" value="사용 안 함">사용 안 함</label>
+  </div><input class="inline-other" id="q6other" type="text" placeholder="기타 설계 SW 명칭 (해당 시 입력)">
+ </div>
+ <div class="field" data-check-required="Q7. 사용 중인 경영·생산·관리 SW"><div class="question"><span class="qno">Q7.</span> 현재 사용 중인 경영·생산·관리 SW를 모두 선택해 주세요. <span class="required">필수 · 복수 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="ERP (더존, 영림원, 자체 구축 등)">ERP (더존, 영림원, 자체 구축 등)</label>
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="MES (생산관리시스템)">MES (생산관리시스템)</label>
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="PDM / PLM (도면·제품데이터 관리)">PDM / PLM (도면·제품데이터 관리)</label>
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="그룹웨어 / 협업툴">그룹웨어 / 협업툴</label>
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="주로 엑셀 및 수기 문서로 관리">주로 엑셀 및 수기 문서로 관리</label>
+   <label class="choice"><input type="checkbox" name="Q7. 사용 중인 경영·생산·관리 SW" value="기타">기타</label>
+  </div><input class="inline-other" id="q7other" type="text" placeholder="기타 시스템 명칭 (해당 시 입력)">
+ </div>
+ <div class="field"><div class="question"><span class="qno">Q8.</span> 현재 설계 도면 및 기술 문서는 주로 어디에 저장·관리하시나요? <span class="required">필수 · 단일 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="radio" name="Q8. 설계 도면 및 기술 문서 관리 위치" value="설계자 개인 PC" required>설계자 개인 PC</label>
+   <label class="choice"><input type="radio" name="Q8. 설계 도면 및 기술 문서 관리 위치" value="사내 공용 NAS / 파일 서버">사내 공용 NAS / 파일 서버</label>
+   <label class="choice"><input type="radio" name="Q8. 설계 도면 및 기술 문서 관리 위치" value="PDM 등 전용 관리 시스템">PDM 등 전용 관리 시스템</label>
+   <label class="choice"><input type="radio" name="Q8. 설계 도면 및 기술 문서 관리 위치" value="종이 도면 / 이메일·메신저 개별 공유">종이 도면 / 이메일·메신저 개별 공유</label>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-head"><span class="num">03</span><h2>현장 애로사항 및 도입 희망 방향</h2></div>
+ <div class="field" data-check-required="Q9. 해결 희망 현장 문제점"><div class="question"><span class="qno">Q9.</span> 현재 가장 해결하고 싶은 현장 문제점을 최대 3개까지 선택해 주세요. <span class="required">필수 · 최대 3개</span></div>
+  <div class="choices" id="q9choices">
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="도면/문서 관리 혼선">도면/문서 관리 혼선 (파일 검색 지연, 구버전 도면 배포로 인한 오작/재작업)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="설계-생산-구매 단절">설계-생산-구매 단절 (BOM 엑셀 수기 취합 및 ERP 재입력으로 인한 시간 소요/오타)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="반복 설계/업무 과부하">반복 설계/업무 과부하 (유사 부품·모델을 매번 새로 그리거나 수동 수정)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="공정/재고 현황 파악 불가">공정/재고 현황 파악 불가 (작업 지시 변경 지연, 실시간 실적·재고 파악 어려움)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="품질/설비 리스크">품질/설비 리스크 (육안 검사 한계, 설비 돌발 고장 및 비가동 손실)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="인력/기술 노하우 유출">인력/기술 노하우 유출 (숙련공·핵심 설계자 의존도 높음, 신입 적응 기간 장기화)</label>
+   <label class="choice"><input type="checkbox" name="Q9. 해결 희망 현장 문제점" value="보안 우려">보안 우려 (설계 도면 및 핵심 기술 데이터의 외부 유출 걱정)</label>
+  </div><div class="counter" id="q9counter">0 / 3개 선택</div>
+ </div>
+ <div class="field" data-check-required="Q10. 검토 희망 도입 방향"><div class="question"><span class="qno">Q10.</span> 이번 사업으로 검토해 보고 싶은 방향을 모두 선택해 주세요. <span class="required">필수 · 복수 선택</span></div>
+  <div class="choices">
+   <label class="choice"><input type="checkbox" name="Q10. 검토 희망 도입 방향" value="설계 데이터 표준화 및 통합 관리">설계 데이터 표준화 및 통합 관리 (PDM/PLM, 권한·리비전·변경 이력)</label>
+   <label class="choice"><input type="checkbox" name="Q10. 검토 희망 도입 방향" value="반복 설계 자동화 및 도면 데이터 정리/이관">반복 설계 자동화 및 기존 도면 데이터 정리/이관 컨설팅</label>
+   <label class="choice"><input type="checkbox" name="Q10. 검토 희망 도입 방향" value="설계-생산/구매 데이터 자동 연동">설계(PDM/BOM) – 생산/구매(ERP/MES) 데이터 자동 연동</label>
+   <label class="choice"><input type="checkbox" name="Q10. 검토 희망 도입 방향" value="AI 기술 접목 검토">AI 기술 접목 검토 (과거 도면/문서 검색 AI, 비전 불량 검사, 설비 예지보전 등)</label>
+   <label class="choice"><input type="checkbox" name="Q10. 검토 희망 도입 방향" value="아직 잘 모름 (방문 진단 후 추천 희망)">아직 잘 모름 (방문 진단 후 추천 희망)</label>
+  </div>
+ </div>
+ <div class="field"><div class="question"><span class="qno">Q11.</span> 희망하시는 지원사업 시기 또는 대략적인 예산(자부담 포함) 범위가 있으신가요?</div><p class="hint">예: 내년 상반기 희망 / 자부담 포함 약 O천만 원 내외 / 미정</p><input name="Q11. 희망 지원사업 시기 및 예산" type="text" placeholder="희망 시기 및 예산 (선택 입력)"></div>
+ <div class="field"><div class="question"><span class="qno">Q12.</span> 현재 가장 시급한 고민이나 미팅 시 꼭 듣고 싶은 내용이 있다면 자유롭게 적어주세요.</div><textarea name="Q12. 추가 고민 및 미팅 요청사항" placeholder="추가로 전달하고 싶은 내용을 자유롭게 입력해 주세요."></textarea></div>
+</section>
+
+<div class="actions">
+ <button type="reset" class="secondary">입력 내용 초기화</button>
+ <button type="button" class="secondary" id="printBtn">인쇄 미리보기</button>
+ <button type="button" class="btn-download" id="exportBtn">답변 정리본 다운로드 (.doc)</button>
+ <button type="button" class="btn-submit" id="submitBtn">[완료-제출]</button>
+</div>
+<p class="notice">필수 항목을 모두 입력한 뒤 답변 정리본을 다운로드하거나 이메일로 제출할 수 있습니다.</p>
+<footer class="contact-footer">문의사항 : 노드데이타 정임철 차장 || TEL : 010-4877-8224 || E-MAIL : Jeongic@nodedata.com</footer>
+</form>
+</div>
+
+<script>
+const form = document.getElementById('interviewForm');
+const q9 = [...document.querySelectorAll('#q9choices input')];
+const FILE_NAME = '노드데이타_영남지사_스마트팩토리_사전인터뷰_답변정리.doc';
+
+function updateProgress(){
+ const required = [...form.querySelectorAll('[required]')];
+ const checkGroups = [...form.querySelectorAll('[data-check-required]')];
+ let total = 0;
+ let done = 0;
+
+ const seenRadios = new Set();
+ required.forEach(el => {
+  if(el.type === 'radio'){
+   if(seenRadios.has(el.name)) return;
+   seenRadios.add(el.name);
+   total++;
+   if(form.querySelector('input[name="'+el.name+'"]:checked')) done++;
+  } else {
+   total++;
+   if(el.value.trim()) done++;
+  }
+ });
+
+ checkGroups.forEach(group => {
+  total++;
+  const name = group.getAttribute('data-check-required');
+  if(group.querySelectorAll('input[name="'+name+'"]:checked').length > 0) done++;
+ });
+
+ const pct = total ? Math.round(done / total * 100) : 0;
+ document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function validateAll(){
+ if(!form.reportValidity()) return false;
+ const checkGroups = [...form.querySelectorAll('[data-check-required]')];
+ for(const group of checkGroups){
+  const name = group.getAttribute('data-check-required');
+  if(group.querySelectorAll('input[name="'+name+'"]:checked').length === 0){
+   alert(name + ' 항목을 최소 1개 이상 선택해 주세요.');
+   group.scrollIntoView({behavior:'smooth', block:'center'});
+   return false;
+  }
+ }
+ return true;
+}
+
+q9.forEach(el => el.addEventListener('change', () => {
+ const checked = q9.filter(x => x.checked);
+ if(checked.length > 3){
+  el.checked = false;
+  alert('Q9는 최대 3개까지 선택할 수 있습니다.');
+ }
+ document.getElementById('q9counter').textContent = q9.filter(x => x.checked).length + ' / 3개 선택';
+}));
+
+form.addEventListener('input', updateProgress);
+form.addEventListener('change', updateProgress);
+form.addEventListener('reset', () => setTimeout(() => {
+ document.getElementById('q9counter').textContent = '0 / 3개 선택';
+ updateProgress();
+}, 0));
+
+function getAnswers(){
+ const data = [];
+ const fields = [...form.querySelectorAll('.field')];
+ fields.forEach(field => {
+  const q = field.querySelector('.question');
+  if(!q) return;
+  const qno = q.querySelector('.qno')?.textContent.trim() || '';
+  const title = q.textContent.replace(/필수.*$/, '').replace(qno, '').trim();
+  const controls = [...field.querySelectorAll('input[name],textarea[name]')];
+  if(!controls.length) return;
+  let values = [];
+  const radios = controls.filter(x => x.type === 'radio');
+  const checks = controls.filter(x => x.type === 'checkbox');
+  if(radios.length){
+   const v = radios.find(x => x.checked);
+   if(v) values = [v.value];
+  } else if(checks.length){
+   values = checks.filter(x => x.checked).map(x => x.value);
+  } else {
+   const v = controls[0].value.trim();
+   if(v) values = [v];
+  }
+  if(qno === 'Q6.' && document.getElementById('q6other').value.trim()) values.push('기타: ' + document.getElementById('q6other').value.trim());
+  if(qno === 'Q7.' && document.getElementById('q7other').value.trim()) values.push('기타: ' + document.getElementById('q7other').value.trim());
+  data.push({qno, title, answer: values.length ? values.join(' / ') : '미응답'});
+ });
+ return data;
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function makeDocument(){
+ const answers = getAnswers();
+ const now = new Date().toLocaleDateString('ko-KR');
+ const rows = answers.map(a => `<div class="qa"><h3>${esc(a.qno)} ${esc(a.title)}</h3><p>${esc(a.answer).replace(/\n/g, '<br>')}</p></div>`).join('');
+ return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><style>
+ body{font-family:"Malgun Gothic",Arial,sans-serif;color:#222;line-height:1.7;margin:2.2cm;font-size:10.5pt}
+ h1{text-align:center;font-size:21pt;color:#17324d;margin:0 0 8pt}
+ .sub{text-align:center;color:#667788;font-size:9pt;margin-bottom:28pt}
+ h2{font-size:13pt;color:#17324d;border-bottom:2px solid #17324d;padding-bottom:6pt;margin-top:22pt}
+ h3{font-size:10.5pt;color:#234c70;margin:0 0 5pt}
+ .qa{padding:9pt 0;border-bottom:1px solid #d9e1e8;page-break-inside:avoid}
+ .qa p{margin:0 0 2pt 12pt;white-space:normal}
+ .foot{margin-top:28pt;text-align:right;color:#778899;font-size:9pt}
+ </style></head><body><h1>노드데이타 영남지사 스마트팩토리 구축기업 사전 인터뷰</h1><div class="sub">기업 사전 진단 및 구축 방향 검토용 · 작성일 ${now}</div>
+ <h2>인터뷰 답변 내용</h2>${rows}<div class="foot">문의사항 : 노드데이타 정임철 차장 || TEL : 010-4877-8224 || E-MAIL : Jeongic@nodedata.com<br>SMART FACTORY · 사전 인터뷰 답변 정리본</div></body></html>`;
+}
+
+function downloadDoc(){
+ const blob = new Blob(['\ufeff', makeDocument()], {type:'application/msword;charset=utf-8'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = FILE_NAME;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+ if(!validateAll()) return;
+ downloadDoc();
+ alert('답변 정리본 파일이 다운로드되었습니다.\n브라우저 우측 상단 다운로드 아이콘(또는 단축키 Ctrl+J)에서 파일을 확인하실 수 있습니다.');
+});
+
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbnU4CeUQjWcFt2PHmfsQ7cN8s9NnjBht2RPyrjrmuFejrV3KnCr_QDZozGZQZ1ovu/exec';
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+ if(!validateAll()) return;
+
+ const btn = document.getElementById('submitBtn');
+ const originalText = btn.textContent;
+ btn.disabled = true;
+ btn.textContent = '전송 중...';
+
+ downloadDoc();
+
+ const payload = {
+  submittedAt: new Date().toISOString(),
+  answers: getAnswers()
+ };
+
+ try {
+  await fetch(APPS_SCRIPT_URL, {
+   method: 'POST',
+   mode: 'no-cors',
+   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+   body: JSON.stringify(payload)
+  });
+  alert('제출이 완료되었습니다!\n답변 내용이 담당자 메일과 관리 시트로 자동 전달되었습니다.\n(백업용 .doc 파일도 함께 다운로드되었습니다.)');
+ } catch (err) {
+  alert('자동 전송 중 오류가 발생했습니다.\n다운로드된 .doc 파일을 담당자 메일(jeongic@nodedata.com)로 직접 첨부하여 보내주세요.');
+ } finally {
+  btn.disabled = false;
+  btn.textContent = originalText;
+ }
+});
+
+document.getElementById('printBtn').addEventListener('click', () => {
+ if(!validateAll()) return;
+ const w = window.open('', '_blank');
+ if(!w){
+  alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.');
+  return;
+ }
+ w.document.open();
+ w.document.write(makeDocument());
+ w.document.close();
+ w.focus();
+ setTimeout(() => w.print(), 350);
+});
+
+updateProgress();
+</script>
+</body>
+</html>
