@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘은 뭐먹지?</title>
+<meta name="claude:search" content="점심·저녁 메뉴를 정해 주는 돌림판 앱입니다. 날씨(춥다, 덥다, 비 또는 눈)와 동네(구서동, 부곡동)를 고르면 그 동네 음식점이 돌림판에 올라오고, 돌리면 당첨된 가게가 크게 나옵니다. 한 번 걸린 곳은 돌림판에서 빠지고 매주 일요일에 초기화되며, 날씨에 맞춰 배경이 바뀝니다. 메뉴 룰렛, 점심 뭐 먹지 같은 이름으로도 부를 수 있습니다.">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4b5a6b">
+<style>
+:root{--card:rgba(8,12,20,.34);--ink:#ffffff;--mute:#dbe3ec;--acc:#ff8a4c;--accInk:#1c1713;--line:rgba(255,255,255,.35)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#4b5a6b;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+#bg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 14px 40px;padding-top:calc(16px + env(safe-area-inset-top,0px));text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.top{background:var(--card);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:18px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.top .d{font-weight:700;font-size:15px}
+.top .w{margin-top:4px;color:var(--mute)}
+.top .clk{font-size:22px;font-weight:800;margin-top:2px}
+.top .t{font-size:30px;font-weight:800;color:var(--ink)}
+.panel{background:var(--card);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:22px;padding:22px 16px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.q{font-size:18px;font-weight:700;margin:0 0 12px}
+.opts{display:block}
+button{font-family:inherit;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.opt{display:block;width:100%;margin:0 0 10px;font-size:19px;font-weight:700;padding:18px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.12);color:var(--ink);cursor:pointer}
+.opt.rec{border-color:var(--acc)}
+.loc{display:block;width:100%;margin:0 0 14px;font-size:16px;font-weight:700;padding:14px;border-radius:14px;border:0;background:#2f7dd1;color:#fff;cursor:pointer}
+.btn{font-weight:700;font-size:18px;border:0;border-radius:999px;padding:14px 34px;background:var(--acc);color:var(--accInk);cursor:pointer}
+.btn:disabled{opacity:.5}
+.ghost{background:none;color:var(--mute);border:1px solid var(--line);font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute);margin:0 2px 8px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.wrap{position:relative;width:300px;max-width:80vw;margin:8px auto 18px}
+canvas#cv{width:100%;height:auto;display:block}
+.ptr{position:absolute;left:50%;top:-6px;margin-left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #fff;-webkit-filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.hist{margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.hist b{display:block;margin-bottom:6px}
+.hist div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}
+.modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+[hidden]{display:none!important}
+.box{background:#fff;color:#2b2118;border-radius:26px;padding:28px 20px;width:100%;max-width:420px}
+.box .lbl{color:#7d6b59;font-size:16px}
+.big{font-size:56px;font-weight:900;line-height:1.15;margin:10px 0 6px;color:#e8590c;word-break:keep-all}
+.menu{font-size:20px;margin:0 0 20px;min-height:1em}
+.row .btn,.row .ghost{margin:4px}
+#err{position:fixed;left:0;right:0;bottom:0;background:#b00020;color:#fff;font-size:12px;padding:8px;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+  <div class="top">
+    <div class="d" id="date"></div>
+    <div class="clk" id="clock"></div>
+    <div class="t" id="temp">--°C</div>
+    <div class="w" id="wtxt">날씨를 불러오는 중…</div>
+  </div>
+  <div class="panel">
+    <h1>🍽️ 오늘은 뭐먹지?</h1>
+    <p class="sub">질문 두 개만 답하면 돌림판이 정해줘요</p>
+
+    <section id="s1">
+      <p class="q">1. 오늘의 날씨는?</p>
+      <button class="loc" id="loc">📍 내 위치 날씨로 자동 선택</button>
+      <div class="opts">
+        <button class="opt" data-w="c">🥶 춥다</button>
+        <button class="opt" data-w="h">🥵 덥다</button>
+        <button class="opt" data-w="r">☔ 비 또는 눈</button>
+      </div>
+    </section>
+
+    <section id="s2" hidden>
+      <p class="q">2. 어느 동네로 갈까요?</p>
+      <span class="tag" id="tagW2"></span>
+      <div class="opts">
+        <button class="opt" data-a="gu">구서동</button>
+        <button class="opt" data-a="bu">부곡동</button>
+      </div>
+      <p><button class="ghost" id="back1">← 날씨 다시 고르기</button></p>
+    </section>
+
+    <section id="s3" hidden>
+      <span class="tag" id="tagW"></span><span class="tag" id="tagA"></span>
+      <p class="note" id="note"></p>
+      <div class="wrap"><div class="ptr"></div><canvas id="cv" width="300" height="300"></canvas></div>
+      <button class="btn" id="spin">돌려라! 🎯</button>
+      <p><button class="ghost" id="restart">처음부터</button></p>
+    </section>
+    <div class="hist" id="hist" hidden></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <div class="lbl">🎉 오늘의 메뉴는 🎉</div>
+    <div class="big" id="rName"></div>
+    <div class="menu" id="rMenu"></div>
+    <div class="row">
+      <button class="btn" id="ok">여기로 간다!</button>
+      <button class="ghost" id="again">다시 돌리기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onerror = function(m){ var e = document.createElement("div"); e.id = "err"; e.textContent = "오류: " + m; document.body.appendChild(e); };
+var $ = function(id){ return document.getElementById(id); };
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+// [이름, 메뉴 설명, 어울리는 날씨(c 춥다 / h 덥다 / r 비·눈)]
+var DATA = {
+  gu: [
+    ["도아","","chr"],["별미청","","chr"],["진가원","콩불","chr"],["혜연","중국집","chr"],
+    ["양평해장국","","cr"],["장수돼지국밥","","cr"],["큰집순두부","","cr"],["시장칼국수","","cr"],["해물칼국수","","cr"],
+    ["분식집","분식","chr"],["오소리순대","순대","cr"],["금정식당","","chr"]
+  ],
+  bu: [
+    ["섬진강","재첩국","cr"],["대왕밀면","냉면 · 돈까스","chr"],["동경돈까스","","chr"],
+    ["콜갈비","","chr"],["우리농원","","chr"],["거기가면","국수","hr"],["닭마이 닭쌈밥","","chr"],
+    ["찐백반","","chr"],["금정불백","","chr"],["아서원","","chr"],["범일돼지국밥","","cr"],
+    ["팔팔찌개","찌개","cr"],["오리고기집","오리고기","chr"]
+  ]
+};
+var WN = {c:"🥶 춥다",h:"🥵 덥다",r:"☔ 비 또는 눈"}, AN = {gu:"구서동",bu:"부곡동"};
+var KEY = "todayMenuWheelHistory", DAYS = 5;
+var weather = null, area = null, pool = [], rot = 0, spinning = false, winner = null, mem = [];
+
+/* ---------- 날짜 / 기록 ---------- */
+var DOW = ["일","월","화","수","목","금","토"];
+function now(){ return new Date(); }
+function today(){ var d = now(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function dnum(s){ var p = s.split("-"); return Date.UTC(+p[0], +p[1]-1, +p[2]) / 864e5; }
+function diff(s){ return dnum(today()) - dnum(s); }
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return mem; } }
+function save(h){ mem = h; try { localStorage.setItem(KEY, JSON.stringify(h)); } catch(e){} }
+function weekStart(){ return dnum(today()) - now().getDay(); } // 이번 주 일요일
+function inWeek(x){ var n = dnum(x.d); return n >= weekStart() && n <= dnum(today()); }
+function recent(){ return load().filter(inWeek); }
+function markUsed(n){ var h = recent(); h.push({n: n, d: today()}); save(h); }
+function showClock(){
+  var d = now(), h = d.getHours(), h12 = h % 12 === 0 ? 12 : h % 12;
+  $("date").textContent = "📅 " + d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")";
+  $("clock").textContent = "🕒 " + (h < 12 ? "오전" : "오후") + " " + h12 + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+showClock(); setInterval(showClock, 1000);
+
+/* ---------- 날씨 ---------- */
+var DEF = {lat:35.2430, lon:129.0922}; // 부산 금정구(구서동·부곡동 근처) 기본 위치
+var cur = null; // {temp, feel, mode, label, emoji, day, fromGps}
+function decode(c){
+  if (c === 0 || c === 1) return {k:"clear", t:"맑음", e:"☀️"};
+  if (c === 2) return {k:"cloud", t:"구름 많음", e:"⛅"};
+  if (c === 3) return {k:"cloud", t:"흐림", e:"☁️"};
+  if (c === 45 || c === 48) return {k:"fog", t:"안개", e:"🌫️"};
+  if (c >= 51 && c <= 57) return {k:"drizzle", t:"이슬비", e:"🌦️"};
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return {k:"rain", t:"비", e:"🌧️"};
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return {k:"snow", t:"눈", e:"❄️"};
+  if (c >= 95) return {k:"rain", t:"천둥번개", e:"⛈️"};
+  return {k:"cloud", t:"흐림", e:"☁️"};
+}
+function fetchWeather(lat, lon, gps, done){
+  var url = "https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,weather_code,is_day&timezone=auto";
+  var x = new XMLHttpRequest();
+  x.open("GET", url, true); x.timeout = 10000;
+  x.onload = function(){
+    try {
+      var c = JSON.parse(x.responseText).current, w = decode(c.weather_code);
+      cur = {temp: c.temperature_2m, feel: c.apparent_temperature, mode: w.k, label: w.t, emoji: w.e, day: c.is_day === 1, gps: gps};
+      showWeather(); setMode(cur.mode, cur.day);
+    } catch(e){ cur = null; }
+    if (done) done();
+  };
+  x.onerror = x.ontimeout = function(){ if (done) done(); $("wtxt").textContent = "날씨를 불러오지 못했어요. 직접 골라주세요."; };
+  x.send();
+}
+function showWeather(){
+  $("temp").textContent = Math.round(cur.temp) + "°C";
+  $("wtxt").textContent = cur.emoji + " " + cur.label + " · 체감 " + Math.round(cur.feel) + "°C · " + (cur.gps ? "📍 내 위치" : "기본 위치(부산 금정구)");
+}
+function category(){
+  if (!cur) return null;
+  if (cur.mode === "rain" || cur.mode === "drizzle" || cur.mode === "snow") return "r";
+  return cur.feel >= 20 ? "h" : "c";
+}
+$("loc").onclick = function(){
+  var btn = $("loc"); btn.textContent = "📍 위치 확인 중…";
+  function finish(){
+    btn.textContent = "📍 내 위치 날씨로 자동 선택";
+    var c = category();
+    if (!c) { alert("날씨를 불러오지 못했어요. 아래에서 직접 골라주세요."); return; }
+    weather = c; $("tagW2").textContent = WN[c] + " (자동)"; show("s2");
+  }
+  if (!navigator.geolocation) { fetchWeather(DEF.lat, DEF.lon, false, finish); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    fetchWeather(p.coords.latitude, p.coords.longitude, true, finish);
+  }, function(){
+    fetchWeather(DEF.lat, DEF.lon, false, finish);
+  }, {timeout: 8000, maximumAge: 600000});
+};
+
+/* ---------- 날씨 배경 ---------- */
+var bg = $("bg"), bx = bg.getContext("2d"), W = 0, H = 0, P = [], mode = "clear", isDay = true, tick = 0;
+var GRAD = {
+  clear:[["#2a7fe0","#79bdf3"],["#0b1030","#243b6b"]], cloud:[["#5f6e7e","#9aa6b3"],["#1a2029","#3a4552"]],
+  rain:[["#3f4d5c","#8392a2"],["#0e1319","#2a3440"]], drizzle:[["#586a7c","#8e9baa"],["#141a21","#333e4a"]],
+  snow:[["#6f88a3","#b9c9d9"],["#27324a","#5b6b80"]], fog:[["#838c95","#b7bec4"],["#292e34","#575f68"]]
+};
+function r(a, b){ return a + Math.random()*(b-a); }
+function cloud(x, y, s, col){
+  var c = [[0,0,.5],[.55,-.25,.62],[1.15,0,.5],[.55,.15,.55]], k;
+  bx.fillStyle = col;
+  for (k=0;k<4;k++){ bx.beginPath(); bx.arc(x + c[k][0]*s, y + c[k][1]*s, c[k][2]*s, 0, 6.283); bx.fill(); }
+}
+function seed(){
+  W = bg.width = window.innerWidth; H = bg.height = window.innerHeight; P = [];
+  var i, n;
+  if (mode === "rain" || mode === "drizzle") {
+    n = mode === "rain" ? 150 : 80;
+    for (i=0;i<n;i++) P.push({x:r(0,W), y:r(0,H), l: mode==="rain" ? r(12,22) : r(5,9), v: mode==="rain" ? r(14,22) : r(5,8)});
+  } else if (mode === "snow") {
+    for (i=0;i<90;i++) P.push({x:r(0,W), y:r(0,H), r:r(1.5,4), v:r(.8,2.2), d:r(0,6.28)});
+  } else if (mode === "fog" || mode === "cloud") {
+    for (i=0;i<7;i++) P.push({x:r(0,W), y:r(0,H), r: mode === "cloud" ? r(45,85) : r(140,280), v:r(.15,.5)});
+  } else if (!isDay) {
+    for (i=0;i<50;i++) P.push({x:r(0,W), y:r(0,H*.7), r:r(.6,1.8), d:r(0,6.28)});
+  }
+}
+function setMode(m, d){ mode = m; isDay = d; seed(); var g = GRAD[m][d ? 0 : 1]; document.body.style.background = g[0]; }
+function frame(){
+  tick++;
+  var g = GRAD[mode][isDay ? 0 : 1], lg = bx.createLinearGradient(0,0,0,H);
+  lg.addColorStop(0, g[0]); lg.addColorStop(1, g[1]); bx.fillStyle = lg; bx.fillRect(0,0,W,H);
+  var i, p;
+  if (mode === "clear" && isDay) {
+    var sx = W*.78, sy = H*.14 + 20, k, an, rg = bx.createRadialGradient(sx, sy, 10, sx, sy, 230);
+    rg.addColorStop(0, "rgba(255,244,190,.95)"); rg.addColorStop(1, "rgba(255,244,190,0)");
+    bx.fillStyle = rg; bx.fillRect(0,0,W,H);
+    bx.strokeStyle = "rgba(255,236,150,.85)"; bx.lineWidth = 5; bx.lineCap = "round";
+    for (k=0;k<12;k++){ an = k*Math.PI/6 + tick/200; bx.beginPath(); bx.moveTo(sx+Math.cos(an)*58, sy+Math.sin(an)*58); bx.lineTo(sx+Math.cos(an)*84, sy+Math.sin(an)*84); bx.stroke(); }
+    bx.fillStyle = "#ffe066"; bx.beginPath(); bx.arc(sx, sy, 44, 0, 6.283); bx.fill();
+  }
+  if (mode === "clear" && !isDay) { bx.fillStyle = "#f4efcf"; bx.beginPath(); bx.arc(W*.78, H*.14 + 20, 30, 0, 6.283); bx.fill(); }
+  if (mode === "rain" || mode === "drizzle" || mode === "snow") {
+    for (i=0;i<4;i++) cloud(((tick*.25 + i*W/3) % (W+320)) - 200, 50 + (i%2)*28, 120 + (i%2)*30, mode === "snow" ? "rgba(235,240,247,.85)" : "rgba(60,70,82,.85)");
+  }
+  for (i=0;i<P.length;i++){
+    p = P[i];
+    if (mode === "rain" || mode === "drizzle") {
+      bx.strokeStyle = mode === "rain" ? "rgba(210,225,245,.55)" : "rgba(220,232,248,.35)"; bx.lineWidth = mode === "rain" ? 1.4 : 1;
+      bx.beginPath(); bx.moveTo(p.x, p.y); bx.lineTo(p.x - 2, p.y + p.l); bx.stroke();
+      p.y += p.v; p.x -= 1.2; if (p.y > H) { p.y = -20; p.x = r(0, W+40); }
+    } else if (mode === "snow") {
+      bx.fillStyle = "rgba(255,255,255,.9)"; bx.beginPath(); bx.arc(p.x, p.y, p.r, 0, 6.283); bx.fill();
+      p.y += p.v; p.d += .02; p.x += Math.sin(p.d); if (p.y > H) { p.y = -5; p.x = r(0, W); }
+    } else if (mode === "cloud") {
+      cloud(p.x, p.y, p.r*1.6, isDay ? "rgba(255,255,255,.9)" : "rgba(125,135,150,.8)");
+      p.x += p.v; if (p.x - p.r*2 > W) p.x = -p.r*3;
+    } else if (mode === "fog") {
+      var a = mode === "fog" ? .32 : .2, b = bx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      b.addColorStop(0, (isDay ? "rgba(255,255,255," : "rgba(160,170,185,") + a + ")"); b.addColorStop(1, "rgba(255,255,255,0)");
+      bx.fillStyle = b; bx.fillRect(p.x-p.r, p.y-p.r, p.r*2, p.r*2);
+      p.x += p.v; if (p.x - p.r > W) p.x = -p.r;
+    } else if (!isDay) {
+      bx.fillStyle = "rgba(255,255,255," + (.5 + .5*Math.sin(tick/30 + p.d)) + ")"; bx.fillRect(p.x, p.y, p.r, p.r);
+    }
+  }
+  window.requestAnimationFrame(frame);
+}
+window.addEventListener("resize", seed);
+seed(); frame();
+fetchWeather(DEF.lat, DEF.lon, false, null);
+
+/* ---------- 화면 전환 ---------- */
+function show(id){ var a = ["s1","s2","s3"]; for (var i=0;i<3;i++) $(a[i]).hidden = (a[i] !== id); }
+var ws = document.querySelectorAll("[data-w]"), as = document.querySelectorAll("[data-a]"), i0;
+for (i0=0;i0<ws.length;i0++) (function(b){ b.onclick = function(){ weather = b.getAttribute("data-w"); $("tagW2").textContent = WN[weather]; show("s2"); }; })(ws[i0]);
+for (i0=0;i0<as.length;i0++) (function(b){ b.onclick = function(){ area = b.getAttribute("data-a"); build(); show("s3"); }; })(as[i0]);
+$("back1").onclick = function(){ show("s1"); };
+$("restart").onclick = function(){ if (!spinning) { weather = area = null; show("s1"); } };
+
+/* ---------- 후보 만들기 (5일 제외) ---------- */
+function build(){
+  var ex = recent().map(function(x){ return x.n; }), all = DATA[area], notes = [];
+  var byW = all.filter(function(x){ return x[2].indexOf(weather) > -1; });
+  if (byW.length < 4) { byW = all; notes.push("이 날씨에 딱 맞는 곳이 적어서 전체에서 뽑아요."); }
+  var p = byW.filter(function(x){ return ex.indexOf(x[0]) < 0; });
+  if (p.length < 3) { p = all.filter(function(x){ return ex.indexOf(x[0]) < 0; }); notes.push("이번 주에 걸린 곳을 빼니 후보가 적어 날씨 조건은 풀었어요."); }
+  
+  pool = p;
+  var sk = all.filter(function(x){ return ex.indexOf(x[0]) > -1; }).length;
+  if (sk) notes.unshift("이번 주에 이미 걸린 " + sk + "곳은 돌림판에서 뺐어요.");
+  if (!p.length) notes.push("이번 주 가게가 모두 걸렸어요! 일요일에 초기화돼요.");
+  $("tagW").textContent = WN[weather]; $("tagA").textContent = AN[area]; $("note").textContent = notes.join(" ");
+  $("note").textContent = notes.join(" "); $("spin").disabled = !p.length; rot = 0; draw(); renderHist();
+}
+
+/* ---------- 돌림판 ---------- */
+function draw(){
+  var cv = $("cv"), S = 300, dpr = window.devicePixelRatio || 1;
+  cv.width = S*dpr; cv.height = S*dpr;
+  var c = cv.getContext("2d"); c.scale(dpr, dpr);
+  var n = pool.length, a = 2*Math.PI/n, R = S/2 - 6, i;
+  c.clearRect(0,0,S,S); c.save(); c.translate(S/2, S/2); c.rotate(rot);
+  for (i=0;i<n;i++){
+    c.beginPath(); c.moveTo(0,0); c.arc(0,0,R,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a); c.closePath();
+    c.fillStyle = "hsl(" + Math.round((i*360/n + 15) % 360) + "," + (i%2 ? 70 : 62) + "%," + (i%2 ? 44 : 50) + "%)";
+    c.fill(); c.lineWidth = 2; c.strokeStyle = "rgba(255,255,255,.85)"; c.stroke();
+    c.save(); c.rotate(-Math.PI/2+(i+.5)*a); c.textAlign = "right"; c.textBaseline = "middle";
+    c.fillStyle = "#fff"; c.font = "bold " + (n > 11 ? 12 : n > 8 ? 14 : 16) + "px sans-serif";
+    c.fillText(pool[i][0], R-12, 0); c.restore();
+  }
+  c.restore();
+  c.beginPath(); c.arc(S/2,S/2,20,0,2*Math.PI); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 4; c.strokeStyle = "#e8590c"; c.stroke();
+}
+$("spin").onclick = function(){ if (!spinning && pool.length) spin(); };
+$("again").onclick = function(){ $("modal").hidden = true; build(); if (pool.length) spin(); };
+function spin(){
+  spinning = true; $("spin").disabled = true;
+  var n = pool.length, a = 2*Math.PI/n, i = Math.floor(Math.random()*n), TAU = 2*Math.PI;
+  winner = pool[i];
+  var want = -((i + .5 + (Math.random()-.5)*.7) * a), start = rot;
+  var end = start + TAU*6 + (((want - start) % TAU) + TAU) % TAU, t0 = null, dur = 5000;
+  function step(t){
+    if (!t0) t0 = t;
+    var p = Math.min((t - t0)/dur, 1), e = 1 - Math.pow(1-p, 3);
+    rot = start + (end - start)*e; draw();
+    if (p < 1) window.requestAnimationFrame(step);
+    else { rot = end % TAU; spinning = false; $("spin").disabled = false; markUsed(winner[0]); $("rName").textContent = winner[0]; $("rMenu").textContent = winner[1]; $("modal").hidden = false; }
+  }
+  window.requestAnimationFrame(step);
+}
+$("ok").onclick = function(){
+  $("modal").hidden = true; build();
+};
+
+/* ---------- 기록 ---------- */
+function renderHist(){
+  var h = recent().reverse(), el = $("hist");
+  if (!h.length) { el.hidden = true; return; }
+  var t = now(), s = new Date(t.getFullYear(), t.getMonth(), t.getDate() + (7 - t.getDay()));
+  el.hidden = false;
+  el.innerHTML = "<b>이번 주 걸린 곳 (돌림판에서 제외) · 다음 초기화 " + (s.getMonth()+1) + "/" + s.getDate() + "(일)</b>" +
+    h.map(function(x){ return "<div><span>" + x.n + "</span><span>" + x.d.slice(5).replace("-","/") + "</span></div>"; }).join("") +
+    '<p style="margin:10px 0 0"><button class="ghost" id="clr">기록 지우기</button></p>';
+  $("clr").onclick = function(){ save([]); if (area) build(); else renderHist(); };
+}
+renderHist();
+</script>
+</body>
+</html>
