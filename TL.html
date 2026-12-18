@@ -104,7 +104,7 @@ canvas#cv{width:100%;height:auto;display:block}
     <div class="hist" id="hist" hidden></div>
     <div class="hist" id="log" hidden></div>
   </div>
-<p style="font-size:11px;opacity:.6;margin:14px 0 0">v8 · 추천 메뉴 1개</p>
+<p style="font-size:11px;opacity:.6;margin:14px 0 0">v9 · 실행마다 다른 추천</p>
 </main>
 
 <div class="modal" id="modal" hidden>
@@ -238,22 +238,31 @@ function food(k){
   s = '<rect x="70" y="66" width="16" height="12" rx="3" fill="#fff0d0"/><rect x="108" y="70" width="16" height="12" rx="3" fill="#fff0d0"/>' + ell(100,66,13,3,"#46a83a",-15);
   return bowl("#bf3519", s + dots(7, 56, 15, 64, "#f2d2a0"), true);
 }
-function pickReco(list){
-  var used = recent().map(function(x){ return x.n; }), ok = list.filter(function(n){ return used.indexOf(n) < 0; }), pl = ok.length ? ok : list, s = today(), h = 0, i;
-  for (i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) % 100003;
-  return pl[h % pl.length];
+var recoN = null, recoKey = "", LASTKEY = "todayMenuWheelLastReco";
+function pickReco(list, force){
+  var key = list.join(","), used = recent().map(function(x){ return x.n; }), last = "", ok, pl, c;
+  if (!force && recoN && recoKey === key) return recoN;
+  try { last = localStorage.getItem(LASTKEY) || ""; } catch(e){}
+  if (recoN) last = recoN;
+  ok = list.filter(function(n){ return used.indexOf(n) < 0; }); pl = ok.length ? ok : list;
+  c = pl.filter(function(x){ return x !== last; }); if (!c.length) c = pl;
+  recoN = c[Math.floor(Math.random() * c.length)]; recoKey = key;
+  try { localStorage.setItem(LASTKEY, recoN); } catch(e){}
+  return recoN;
 }
-function renderReco(){
+function renderReco(force){
   var c = category(), el = $("reco"), R, note = "", m = now().getMonth() + 1, cur2 = cur;
   if (!c) { c = (m >= 6 && m <= 9) ? "h" : "c"; cur2 = {mode: "", feel: c === "h" ? 25 : 8}; note = "날씨를 못 불러와서 계절 기준으로 추천해요."; }
   if (c === "h") R = {t: "🥵 더운 날엔 시원한 면 요리!", g: ["대왕밀면", "거기가면", "동경돈까스"]};
   else if (cur2.mode === "snow") R = {t: "❄️ 눈 오는 날엔 뜨끈한 국물!", g: ["장수돼지국밥", "큰집순두부", "팔팔찌개", "범일돼지국밥"]};
   else if (c === "r") R = {t: "☔ 비 오는 날엔 칼국수 · 짬뽕!", g: ["시장칼국수", "해물칼국수", "혜연", "팔팔찌개", "진가원"]};
   else R = {t: cur2.feel < 5 ? "🥶 추운 날엔 뜨끈한 국물!" : "🍂 쌀쌀한 날엔 따뜻한 국물!", g: ["장수돼지국밥", "큰집순두부", "양평해장국", "범일돼지국밥", "시장칼국수", "섬진강"]};
-  var n = pickReco(R.g), D = DISH[n];
+  var n = pickReco(R.g, force), D = DISH[n];
   el.hidden = false;
   el.innerHTML = '<div class="rt">' + R.t + '</div><div class="rimg">' + food(D[1]) + '</div><div class="rlbl">오늘의 추천 메뉴</div><div class="rname">' + D[0] + '</div><div class="rshop">' + n + " (" + areaOf(n) + ")</div>" +
-    (note ? '<div style="margin-top:6px;font-size:12px;opacity:.85">' + note + "</div>" : "");
+    (note ? '<div style="margin-top:6px;font-size:12px;opacity:.85">' + note + "</div>" : "") +
+    '<div><button class="ghost" id="rerec" style="margin-top:10px">🔄 다른 메뉴 추천받기</button></div>';
+  $("rerec").onclick = function(){ renderReco(true); };
 }
 function category(){
   if (!cur) return null;
