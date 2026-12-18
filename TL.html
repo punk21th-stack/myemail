@@ -34,6 +34,13 @@ button{font-family:inherit;-webkit-appearance:none;appearance:none;touch-action:
 .ghost{background:none;color:var(--mute);border:1px solid var(--line);font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute);margin:0 2px 8px}
 .note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.reco{border:1px solid var(--line);background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;margin:0 0 16px;text-align:center;font-size:14px}
+.rt{font-size:16px;font-weight:700}
+.rimg{width:250px;max-width:75%;margin:6px auto 0}
+.rlbl{font-size:13px;color:var(--mute)}
+.rname{font-size:36px;font-weight:900;line-height:1.2}
+.rshop{font-size:16px;margin-top:2px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;margin:6px 6px 0 0}
 .wrap{position:relative;width:300px;max-width:80vw;margin:8px auto 18px}
 canvas#cv{width:100%;height:auto;display:block}
 .ptr{position:absolute;left:50%;top:-6px;margin-left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #fff;-webkit-filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
@@ -67,6 +74,7 @@ canvas#cv{width:100%;height:auto;display:block}
     <p class="sub">질문 두 개만 답하면 돌림판이 정해줘요</p>
 
     <section id="s1">
+      <div class="reco" id="reco" hidden></div>
       <p class="q">1. 오늘의 날씨는?</p>
       <button class="loc" id="loc">📍 내 위치 날씨로 자동 선택</button>
       <div class="opts">
@@ -96,6 +104,7 @@ canvas#cv{width:100%;height:auto;display:block}
     <div class="hist" id="hist" hidden></div>
     <div class="hist" id="log" hidden></div>
   </div>
+<p style="font-size:11px;opacity:.6;margin:14px 0 0">v8 · 추천 메뉴 1개</p>
 </main>
 
 <div class="modal" id="modal" hidden>
@@ -182,15 +191,69 @@ function fetchWeather(lat, lon, gps, done){
       var c = JSON.parse(x.responseText).current, w = decode(c.weather_code);
       cur = {temp: c.temperature_2m, feel: c.apparent_temperature, mode: w.k, label: w.t, emoji: w.e, day: c.is_day === 1, gps: gps};
       showWeather(); setMode(cur.mode, cur.day);
-    } catch(e){ cur = null; }
+    } catch(e){ cur = null; renderReco(); }
     if (done) done();
   };
-  x.onerror = x.ontimeout = function(){ if (done) done(); $("wtxt").textContent = "날씨를 불러오지 못했어요. 직접 골라주세요."; };
+  x.onerror = x.ontimeout = function(){ if (done) done(); renderReco(); $("wtxt").textContent = "날씨를 불러오지 못했어요. 직접 골라주세요."; };
   x.send();
 }
 function showWeather(){
   $("temp").textContent = Math.round(cur.temp) + "°C";
   $("wtxt").textContent = cur.emoji + " " + cur.label + " · 체감 " + Math.round(cur.feel) + "°C · " + (cur.gps ? "📍 내 위치" : "기본 위치(부산 금정구)");
+  renderReco();
+}
+function areaOf(n){ var k, j; for (k in DATA) for (j = 0; j < DATA[k].length; j++) if (DATA[k][j][0] === n) return AN[k]; return ""; }
+var DISH = {
+  "장수돼지국밥":["돼지국밥","gukbap"],"범일돼지국밥":["돼지국밥","gukbap"],"큰집순두부":["순두부찌개","sundubu"],
+  "양평해장국":["해장국","haejang"],"시장칼국수":["칼국수","kal"],"해물칼국수":["해물칼국수","kal"],"섬진강":["재첩국","jaecheop"],
+  "혜연":["짬뽕","jjamppong"],"팔팔찌개":["찌개","jjigae"],"진가원":["콩불","jjigae"],
+  "대왕밀면":["밀면","cold"],"거기가면":["국수","kal"],"동경돈까스":["돈까스","katsu"]
+};
+function ell(cx, cy, rx, ry, f, rot){ return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : "") + "/>"; }
+function steam(){ var s = "", k, x; for (k = 0; k < 3; k++) { x = 70 + k*30; s += '<path d="M' + x + ' 56 q-8 -9 0 -18 q8 -9 0 -18" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/>'; } return s; }
+function svgWrap(inner){ return '<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="추천 메뉴 그림" style="width:100%;height:auto;display:block">' + inner + "</svg>"; }
+function bowl(broth, inner, hot){
+  return svgWrap(ell(100,134,68,8,"rgba(0,0,0,.28)") +
+    '<path d="M28 72 Q30 130 100 133 Q170 130 172 72 Z" fill="#f4eee6" stroke="#d8c9b3" stroke-width="3"/>' +
+    '<path d="M38 98 Q100 114 162 98" fill="none" stroke="#c8553d" stroke-width="5"/>' +
+    ell(100,72,72,20,"#f4eee6") + ell(100,73,64,16,broth) + inner + (hot ? steam() : ""));
+}
+function dots(n, x0, dx, y0, f){ var s = "", i; for (i = 0; i < n; i++) s += ell(x0 + i*dx, y0 + ((i*7) % 14), 3, 3, f); return s; }
+function food(k){
+  var s = "", i;
+  if (k === "katsu") {
+    s = ell(100,130,86,9,"rgba(0,0,0,.25)") + '<ellipse cx="100" cy="108" rx="88" ry="28" fill="#fafafa" stroke="#d6d6d6" stroke-width="3"/><ellipse cx="100" cy="108" rx="66" ry="19" fill="none" stroke="#e4e4e4" stroke-width="2"/>' +
+      ell(50,102,20,11,"#c8e49a") + ell(58,98,13,7,"#e5f3c4");
+    for (i = 0; i < 3; i++) s += '<rect x="' + (70 + i*24) + '" y="' + (72 - i*2) + '" width="24" height="44" rx="6" fill="#d38a2d" transform="rotate(-8 ' + (82 + i*24) + ' 96)"/><rect x="' + (74 + i*24) + '" y="' + (76 - i*2) + '" width="16" height="34" rx="4" fill="#f1c070" transform="rotate(-8 ' + (82 + i*24) + ' 96)"/>';
+    s += '<path d="M74 96 q18 -8 36 2 t34 -4" fill="none" stroke="#6a2d17" stroke-width="5" stroke-linecap="round"/>' + steam().replace(/M(\d+) 56/g, function(m, x){ return "M" + (+x + 10) + " 52"; });
+    return svgWrap(s);
+  }
+  if (k === "gukbap") { for (i = 0; i < 4; i++) s += ell(66 + i*23, 70 + (i%2)*8, 11, 6, "#f6d2c6", i*18 - 25); return bowl("#efe0c2", s + dots(9, 52, 12, 62, "#58a844"), true); }
+  if (k === "sundubu") { s = ell(78,72,16,8,"#fff4dc",-10) + ell(122,77,17,8,"#fff4dc",15) + ell(100,69,11,8,"#fff",0) + ell(100,69,6,5,"#ffc43d"); return bowl("#d8431f", s + dots(8, 54, 14, 64, "#58a844"), true); }
+  if (k === "haejang") { for (i = 0; i < 5; i++) s += '<rect x="' + (58 + i*17) + '" y="' + (66 + (i%2)*8) + '" width="12" height="9" rx="2" fill="#5a3a22"/>'; return bowl("#a8301a", s + dots(8, 54, 14, 62, "#58a844"), true); }
+  if (k === "kal") { for (i = 0; i < 5; i++) s += '<path d="M' + (46 + i*3) + ' ' + (62 + i*5) + ' q15 -8 30 0 t30 0 t30 0 t22 0" fill="none" stroke="#fbf1d2" stroke-width="3.5" stroke-linecap="round"/>'; return bowl("#eadcb4", s + ell(78,70,8,4,"#6cbf5a",-15) + ell(124,76,8,4,"#6cbf5a",15) + ell(100,66,5,5,"#ffc43d"), true); }
+  if (k === "jaecheop") { for (i = 0; i < 6; i++) s += ell(56 + i*16, 70 + (i%2)*9, 8, 5.5, "#8d8178", i*20 - 40); return bowl("#cfe3cc", s + dots(7, 58, 14, 64, "#58a844"), true); }
+  if (k === "jjamppong") { s = ell(80,72,13,6,"#ff9a70",-20) + ell(122,75,13,6,"#ff9a70",20) + ell(100,68,8,6,"#3b3b4a") + ell(66,66,7,5,"#3b3b4a"); return bowl("#d4401e", s + dots(8, 54, 13, 62, "#58a844"), true); }
+  if (k === "cold") { s = ell(100,73,28,9,"#fff6d4") + ell(100,73,18,6,"#fffbea") + ell(58,72,8,4,"#7cc66a") + ell(142,75,8,4,"#7cc66a"); for (i = 0; i < 3; i++) s += '<rect x="' + (70 + i*22) + '" y="' + (58 + (i%2)*10) + '" width="15" height="15" rx="3" fill="rgba(225,245,255,.9)" stroke="#bfe0f5" stroke-width="2" transform="rotate(' + (i*14 - 12) + ' ' + (77 + i*22) + ' ' + (65 + (i%2)*10) + ')"/>'; return bowl("#efe6d0", s, false); }
+  s = '<rect x="70" y="66" width="16" height="12" rx="3" fill="#fff0d0"/><rect x="108" y="70" width="16" height="12" rx="3" fill="#fff0d0"/>' + ell(100,66,13,3,"#46a83a",-15);
+  return bowl("#bf3519", s + dots(7, 56, 15, 64, "#f2d2a0"), true);
+}
+function pickReco(list){
+  var used = recent().map(function(x){ return x.n; }), ok = list.filter(function(n){ return used.indexOf(n) < 0; }), pl = ok.length ? ok : list, s = today(), h = 0, i;
+  for (i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) % 100003;
+  return pl[h % pl.length];
+}
+function renderReco(){
+  var c = category(), el = $("reco"), R, note = "", m = now().getMonth() + 1, cur2 = cur;
+  if (!c) { c = (m >= 6 && m <= 9) ? "h" : "c"; cur2 = {mode: "", feel: c === "h" ? 25 : 8}; note = "날씨를 못 불러와서 계절 기준으로 추천해요."; }
+  if (c === "h") R = {t: "🥵 더운 날엔 시원한 면 요리!", g: ["대왕밀면", "거기가면", "동경돈까스"]};
+  else if (cur2.mode === "snow") R = {t: "❄️ 눈 오는 날엔 뜨끈한 국물!", g: ["장수돼지국밥", "큰집순두부", "팔팔찌개", "범일돼지국밥"]};
+  else if (c === "r") R = {t: "☔ 비 오는 날엔 칼국수 · 짬뽕!", g: ["시장칼국수", "해물칼국수", "혜연", "팔팔찌개", "진가원"]};
+  else R = {t: cur2.feel < 5 ? "🥶 추운 날엔 뜨끈한 국물!" : "🍂 쌀쌀한 날엔 따뜻한 국물!", g: ["장수돼지국밥", "큰집순두부", "양평해장국", "범일돼지국밥", "시장칼국수", "섬진강"]};
+  var n = pickReco(R.g), D = DISH[n];
+  el.hidden = false;
+  el.innerHTML = '<div class="rt">' + R.t + '</div><div class="rimg">' + food(D[1]) + '</div><div class="rlbl">오늘의 추천 메뉴</div><div class="rname">' + D[0] + '</div><div class="rshop">' + n + " (" + areaOf(n) + ")</div>" +
+    (note ? '<div style="margin-top:6px;font-size:12px;opacity:.85">' + note + "</div>" : "");
 }
 function category(){
   if (!cur) return null;
